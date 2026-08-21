@@ -4,16 +4,28 @@ import { Property, PropertyType, GenderSuitability, RoomSharing } from '../types
 import { AMENITIES_LIST, CITIES_LIST } from '../data/mockData';
 import { CitySearchBox } from './CitySearchBox';
 
+export interface InitialLocationData {
+  lat: number;
+  lng: number;
+  city?: string;
+  area?: string;
+  address?: string;
+  collegeName?: string;
+  collegeDistance?: number;
+}
+
 interface ListPropertyModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAddProperty: (newProp: Property) => void;
+  initialLocation?: InitialLocationData | null;
 }
 
 export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   isOpen,
   onClose,
   onAddProperty,
+  initialLocation,
 }) => {
   if (!isOpen) return null;
 
@@ -24,11 +36,14 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   const [sharingOptions, setSharingOptions] = useState<RoomSharing[]>(['single', 'double']);
   const [rent, setRent] = useState(11000);
   const [deposit, setDeposit] = useState(12000);
-  const [city, setCity] = useState('Delhi');
-  const [area, setArea] = useState('');
-  const [address, setAddress] = useState('');
-  const [collegeName, setCollegeName] = useState('');
-  const [collegeDistance, setCollegeDistance] = useState(0.8);
+  const [city, setCity] = useState(initialLocation?.city || 'Delhi');
+  const [area, setArea] = useState(initialLocation?.area || '');
+  const [address, setAddress] = useState(initialLocation?.address || '');
+  const [collegeName, setCollegeName] = useState(initialLocation?.collegeName || '');
+  const [collegeDistance, setCollegeDistance] = useState(initialLocation?.collegeDistance || 0.8);
+  const [exactCoords] = useState<{ lat: number; lng: number } | null>(
+    initialLocation ? { lat: initialLocation.lat, lng: initialLocation.lng } : null
+  );
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>(['wifi', 'food', 'ac', 'laundry', 'cctv_security', 'power_backup']);
   const [mealIncluded, setMealIncluded] = useState(true);
   const [mealType, setMealType] = useState<'veg_only' | 'veg_and_non_veg'>('veg_and_non_veg');
@@ -87,18 +102,23 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Default coordinates based on city
-    let lat = 28.6942;
-    let lng = 77.2090;
-    if (city === 'Bengaluru') { lat = 12.9352; lng = 77.6245; }
-    else if (city === 'Pune') { lat = 18.5679; lng = 73.9143; }
-    else if (city === 'Mumbai') { lat = 19.1254; lng = 72.9150; }
-    else if (city === 'Kota') { lat = 25.1852; lng = 75.8324; }
-    else if (city === 'Hyderabad') { lat = 17.4401; lng = 78.3489; }
+    // Use exact GPS coordinates if clicked from map, otherwise derive based on city
+    let finalLat = exactCoords ? exactCoords.lat : 28.6942;
+    let finalLng = exactCoords ? exactCoords.lng : 77.2090;
+
+    if (!exactCoords) {
+      if (city === 'Bengaluru') { finalLat = 12.9352; finalLng = 77.6245; }
+      else if (city === 'Pune') { finalLat = 18.5679; finalLng = 73.9143; }
+      else if (city === 'Mumbai') { finalLat = 19.1254; finalLng = 72.9150; }
+      else if (city === 'Kota') { finalLat = 25.1852; finalLng = 75.8324; }
+      else if (city === 'Hyderabad') { finalLat = 17.4401; finalLng = 78.3489; }
+      finalLat += (Math.random() - 0.5) * 0.01;
+      finalLng += (Math.random() - 0.5) * 0.01;
+    }
 
     const newProp: Property = {
       id: `prop-user-${Date.now()}`,
-      title: title || `${type.toUpperCase()} in ${area}, ${city}`,
+      title: title || `${type.toUpperCase()} in ${area || city}`,
       tagline: tagline || 'Student friendly accommodation with verified amenities',
       type,
       gender,
@@ -107,12 +127,12 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
       securityDeposit: Number(deposit),
       maintenanceIncluded: true,
       electricityBillExtra: false,
-      address: address || `${area}, ${city}`,
+      address: address || `${area || 'Campus Area'}, ${city}`,
       city,
       area: area || 'Campus Area',
       pincode: '110001',
-      lat: lat + (Math.random() - 0.5) * 0.01,
-      lng: lng + (Math.random() - 0.5) * 0.01,
+      lat: finalLat,
+      lng: finalLng,
       nearestUniversities: [
         {
           name: collegeName || 'Local University Campus',
@@ -211,6 +231,31 @@ export const ListPropertyModal: React.FC<ListPropertyModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs font-semibold text-slate-800">
               
+              {/* Pinned on Map Notification Banner */}
+              {exactCoords && (
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between gap-3 text-blue-900 animate-in fade-in">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <MapPin className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-blue-950">Pinned Map Location Active</span>
+                        <span className="text-[9px] font-bold uppercase bg-blue-200 text-blue-800 px-1.5 py-0.2 rounded">
+                          Exact GPS
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-blue-700 font-medium truncate">
+                        GPS: {exactCoords.lat.toFixed(5)}, {exactCoords.lng.toFixed(5)} {area ? `• ${area}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-blue-600 font-bold shrink-0 hidden sm:inline">
+                    Location locked
+                  </span>
+                </div>
+              )}
+
               {/* Type, Gender, and City */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>

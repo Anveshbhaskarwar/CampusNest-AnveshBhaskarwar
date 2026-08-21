@@ -30,7 +30,7 @@ import {
   AiCampusAdvisor 
 } from './components/AiCampusAdvisor';
 import { 
-  ListPropertyModal 
+  ListPropertyModal, InitialLocationData 
 } from './components/ListPropertyModal';
 import { 
   MyBookingsView 
@@ -79,6 +79,7 @@ export function App() {
   const [visitingProperty, setVisitingProperty] = useState<Property | null>(null);
   const [contactingProperty, setContactingProperty] = useState<Property | null>(null);
   const [isListModalOpen, setIsListModalOpen] = useState(false);
+  const [locationForListing, setLocationForListing] = useState<InitialLocationData | null>(null);
 
   // Student Bookings & Scheduled Visits State
   const [bookings, setBookings] = useState<BookingRequest[]>(INITIAL_BOOKINGS);
@@ -100,6 +101,12 @@ export function App() {
         ? prev.filter((id) => id !== propertyId)
         : [...prev, propertyId]
     );
+  };
+
+  // Trigger listing modal prefilled with map clicked GPS coordinates
+  const handleListPropertyAtLocation = (loc: InitialLocationData) => {
+    setLocationForListing(loc);
+    setIsListModalOpen(true);
   };
 
   // Add new Property from Landlord form
@@ -382,6 +389,7 @@ export function App() {
                     onBookProperty={setBookingProperty}
                     onScheduleVisit={setVisitingProperty}
                     cityFilter={selectedCity}
+                    onListPropertyAtLocation={handleListPropertyAtLocation}
                   />
                 </div>
               </div>
@@ -399,7 +407,7 @@ export function App() {
                   Nearby Rooms, PGs & Student Hostels Map
                 </h2>
                 <p className="text-xs text-slate-500 font-normal">
-                  Explore verified student PG stays, single rooms, flats, and hostels clustered around universities. Filter by walking distance, view monthly rent, check available beds, and book or schedule visits.
+                  Explore verified student PG stays, single rooms, flats, and hostels clustered around universities. Filter by walking distance, click anywhere on the map to list a property, and book or schedule visits.
                 </p>
               </div>
 
@@ -421,6 +429,7 @@ export function App() {
                 onBookProperty={setBookingProperty}
                 onScheduleVisit={setVisitingProperty}
                 cityFilter={selectedCity}
+                onListPropertyAtLocation={handleListPropertyAtLocation}
               />
             </div>
           </div>
@@ -487,11 +496,15 @@ export function App() {
         onClose={() => setContactingProperty(null)}
       />
 
-      {/* 5. List Property Modal (with Gemini AI text generator) */}
+      {/* 5. List Property Modal (with Gemini AI text generator & Map Pin support) */}
       <ListPropertyModal
         isOpen={isListModalOpen}
-        onClose={() => setIsListModalOpen(false)}
+        onClose={() => {
+          setIsListModalOpen(false);
+          setLocationForListing(null);
+        }}
         onAddProperty={handleAddProperty}
+        initialLocation={locationForListing}
       />
 
       {/* Universal Footer */}
