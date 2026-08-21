@@ -1,0 +1,6 @@
+{
+  "name": "CampusNest - Student Accommodation & PG Finder",
+  "description": "A comprehensive student housing platform for finding, touring, and booking flats, PGs, rooms, and hostels near universities with interactive map search, owner contacts, roommate finder, and AI campus living assistant.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+}
+
+/* Custom Leaflet Map styling */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  z-index: 10;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.custom-property-pin {
+  background: #ffffff;
+  border: 2px solid #2563eb;
+  border-radius: 9999px;
+  padding: 3px 9px;
+  font-weight: 700;
+  font-size: 11px;
+  color: #1e293b;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.custom-property-pin.pin-pg {
+  border-color: #2563eb;
+}
+.custom-property-pin.pin-pg:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.custom-property-pin.pin-flat {
+  border-color: #059669;
+}
+.custom-property-pin.pin-flat:hover {
+  background: #059669;
+  color: #ffffff;
+}
+
+.custom-property-pin.pin-hostel {
+  border-color: #7c3aed;
+}
+.custom-property-pin.pin-hostel:hover {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.custom-property-pin.pin-room {
+  border-color: #0d9488;
+}
+.custom-property-pin.pin-room:hover {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.custom-property-pin:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  z-index: 999;
+}
+
+.custom-property-pin.selected.pin-pg {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.35);
+  z-index: 1000;
+}
+
+.custom-property-pin.selected.pin-flat {
+  background: #059669;
+  color: #ffffff;
+  border-color: #047857;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.35);
+  z-index: 1000;
+}
+
+.custom-property-pin.selected.pin-hostel {
+  background: #7c3aed;
+  color: #ffffff;
+  border-color: #6d28d9;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.35);
+  z-index: 1000;
+}
+
+.custom-property-pin.selected.pin-room {
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0f766e;
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.35);
+  z-index: 1000;
+}
+
+.custom-college-pin {
+  background: #0f172a;
+  border: 2px solid #f59e0b;
+  border-radius: 9999px;
+  padding: 3px 9px;
+  font-weight: 700;
+  font-size: 11px;
+  color: #fbbf24;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.custom-college-pin:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
